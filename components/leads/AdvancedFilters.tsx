@@ -254,7 +254,7 @@ export function AdvancedFilters({
             </div>
 
             {/* Assigned User Filter (Multiple Selection) */}
-            {[UserRole.ADMIN, UserRole.MANAGER, UserRole.TEAM_LEADER].includes(userRole as UserRole) && (
+            {[UserRole.ADMIN].includes(userRole as UserRole) && (
               <div>
                 <Label>Assigned To</Label>
                 <div className="mt-2 max-h-32 overflow-y-auto border border-gray-200 dark:border-gray-800 rounded-md p-2">

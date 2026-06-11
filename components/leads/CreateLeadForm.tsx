@@ -24,7 +24,7 @@ export function CreateLeadForm({ userRole, userId }: CreateLeadFormProps) {
 
   useEffect(() => {
     // Admin, Manager, and TL can assign leads to others
-    if ([UserRole.ADMIN, UserRole.MANAGER, UserRole.TEAM_LEADER].includes(userRole as UserRole)) {
+    if ([UserRole.ADMIN].includes(userRole as UserRole)) {
       fetchUsers();
     }
   }, [userRole]);
@@ -43,7 +43,7 @@ export function CreateLeadForm({ userRole, userId }: CreateLeadFormProps) {
       const formData = new FormData(e.target as HTMLFormElement);
       const data = Object.fromEntries(formData.entries());
 
-      if (userRole === UserRole.USER) {
+      if (userRole === UserRole.EMPLOYEE) { 
         // Users can only assign to themselves
         data.assignedUser = userId;
       } else {
@@ -121,7 +121,7 @@ export function CreateLeadForm({ userRole, userId }: CreateLeadFormProps) {
             <Label htmlFor="address">Address *</Label>
             <Textarea id="address" name="address" required />
           </div>
-          {[UserRole.ADMIN, UserRole.MANAGER, UserRole.TEAM_LEADER].includes(userRole as UserRole) && (
+          {[UserRole.ADMIN].includes(userRole as UserRole) && (
             <div>
               <Label htmlFor="assignedUser">Assigned User *</Label>
               <Select id="assignedUser" name="assignedUser" required>
