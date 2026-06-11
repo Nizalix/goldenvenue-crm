@@ -10,7 +10,7 @@ async function handleGet(req: NextRequest, user: any) {
   await connectDB();
 
   // Only Manager and TL can access reports
-  if (![UserRole.MANAGER, UserRole.TEAM_LEADER].includes(user.role)) {
+  if (![UserRole.ADMIN].includes(user.role)) {
     return Response.json({ error: "Forbidden" }, { status: 403 });
   }
 

@@ -31,7 +31,7 @@ async function handleGet(req: NextRequest, user: any) {
     // Admin sees all leads
     const allLeads = await Lead.find({ isDeleted: false }).distinct("assignedUser");
     userScope = allLeads;
-  } else if (user.role === UserRole.USER) {
+  } else if (user.role === UserRole.EMPLOYEE) {
     // Users see only their own leads
     userScope = [user._id];
   } else {

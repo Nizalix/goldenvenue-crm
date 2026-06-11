@@ -23,7 +23,7 @@ async function handlePost(
   };
 
   // Determine access based on role
-  if (user.role === UserRole.USER) {
+  if (user.role === UserRole.EMPLOYEE) {
     // Users can only comment on their own leads
     query.assignedUser = user._id;
   } else if (user.role === UserRole.ADMIN) {

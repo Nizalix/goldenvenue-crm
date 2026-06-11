@@ -11,7 +11,7 @@ import mongoose from "mongoose";
 async function handleGet(req: NextRequest, user: any) {
   await connectDB();
 
-  if (user.role === UserRole.ADMIN || user.role === UserRole.MANAGER || user.role === UserRole.TEAM_LEADER) {
+  if (user.role === UserRole.ADMIN ) {
     // Admin, Manager, and TL see team-wide stats
     const assignableUserIds = await getAssignableUserIds(user._id.toString());
     const assignableObjectIds = assignableUserIds.map(id => new mongoose.Types.ObjectId(id));

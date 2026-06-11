@@ -28,7 +28,7 @@ async function handleGet(req: NextRequest, user: any) {
     // Admin sees all users
     const allUsers = await User.find({ isDeleted: false }).select("_id");
     userScope = allUsers.map((u) => u._id);
-  } else if (user.role === UserRole.USER) {
+  } else if (user.role === UserRole.EMPLOYEE) {
     // Users see only their own data
     userScope = [user._id];
   } else {

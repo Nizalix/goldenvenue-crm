@@ -22,9 +22,7 @@ export default async function DashboardPage() {
           <TopBar title="Dashboard" />
      
           <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50 dark:bg-gray-950">
-            {user.role === UserRole.ADMIN || 
-             user.role === UserRole.MANAGER || 
-             user.role === UserRole.TEAM_LEADER ? (
+            {user.role === UserRole.ADMIN ? (
               <AdminDashboard />
             ) : (
               <UserDashboard userId={user._id.toString()} />
