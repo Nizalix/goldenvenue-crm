@@ -63,7 +63,7 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
 
   const fetchUsers = async () => {
     // All roles that can assign leads should fetch their assignable users
-    if ([UserRole.ADMIN, UserRole.MANAGER, UserRole.TEAM_LEADER].includes(userRole as UserRole)) {
+    if ([UserRole.ADMIN].includes(userRole as UserRole)) {
       const res = await fetch("/api/users");
       const data = await res.json();
       setUsers(data.users || []);
@@ -184,7 +184,7 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                 </option>
               ))}
             </Select>
-            {[UserRole.ADMIN, UserRole.MANAGER, UserRole.TEAM_LEADER].includes(userRole as UserRole) && (
+            {[UserRole.ADMIN].includes(userRole as UserRole) && (
               <Select
                 value={assignedUserFilter}
                 onChange={(e) => {

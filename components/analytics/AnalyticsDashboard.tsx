@@ -387,7 +387,7 @@ export function AnalyticsDashboard({ userRole }: AnalyticsDashboardProps) {
       )}
 
       {/* User Performance Table */}
-      {userRole !== UserRole.USER && hasData && data.userPerformance.length > 0 && (
+      {userRole !== UserRole.EMPLOYEE && hasData && data.userPerformance.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle>User Performance Details</CardTitle>

@@ -93,15 +93,7 @@ export function TeamReports({ userRole, userId }: TeamReportsProps) {
                 onChange={(e) => setRoleFilter(e.target.value)}
               >
                 <option value="">All Roles</option>
-                {userRole === UserRole.MANAGER && (
-                  <>
-                    <option value={UserRole.TEAM_LEADER}>Team Leaders</option>
-                    <option value={UserRole.USER}>Users</option>
-                  </>
-                )}
-                {userRole === UserRole.TEAM_LEADER && (
-                  <option value={UserRole.USER}>Users</option>
-                )}
+               
               </Select>
             </div>
             <div className="flex-1">
@@ -164,7 +156,7 @@ export function TeamReports({ userRole, userId }: TeamReportsProps) {
       <Card>
         <CardHeader>
           <CardTitle>
-            {userRole === UserRole.MANAGER ? "Team Leaders & Users" : "Users"} Performance
+            Users Performance
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -178,7 +170,7 @@ export function TeamReports({ userRole, userId }: TeamReportsProps) {
                 <thead>
                   <tr className="border-b border-gray-200 dark:border-gray-800">
                     <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-gray-100">
-                      {userRole === UserRole.MANAGER ? "Team Leader / User" : "User"}
+                      User
                     </th>
                     <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-gray-100">Role</th>
                     <th className="px-4 py-3 text-center text-sm font-semibold text-gray-900 dark:text-gray-100">Total</th>
