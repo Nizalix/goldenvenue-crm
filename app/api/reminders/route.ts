@@ -21,7 +21,7 @@ async function handleGet(req: NextRequest, user: any) {
   if (user.role === UserRole.ADMIN) {
     const allLeads = await Lead.find({ isDeleted: false }).distinct("assignedUser");
     userScope = allLeads;
-  } else if (user.role === UserRole.USER) {
+  } else if (user.role === UserRole.EMPLOYEE) {
     userScope = [user._id];
   } else {
     const assignableUserIds = await getAssignableUserIds(user._id.toString());

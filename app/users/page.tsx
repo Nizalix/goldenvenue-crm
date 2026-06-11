@@ -14,7 +14,7 @@ export default async function UsersPage() {
   }
 
   // Admin, Manager, and TL can view users (but only Admin can create)
-  if (![UserRole.ADMIN, UserRole.MANAGER, UserRole.TEAM_LEADER].includes(user.role as UserRole)) {
+  if (![UserRole.ADMIN].includes(user.role as UserRole)) {
     redirect("/dashboard");
   }
 

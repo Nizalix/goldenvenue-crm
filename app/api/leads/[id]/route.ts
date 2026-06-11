@@ -20,7 +20,7 @@ async function handleGet(
   };
 
   // Determine access based on role
-  if (user.role === UserRole.USER) {
+  if (user.role === UserRole.EMPLOYEE) {
     // Users can only see their own leads
     query.assignedUser = user._id;
   } else if (user.role === UserRole.ADMIN) {
@@ -61,7 +61,7 @@ async function handlePatch(
   };
 
   // Determine access based on role
-  if (user.role === UserRole.USER) {
+  if (user.role === UserRole.EMPLOYEE) {
     // Users can only edit their own leads
     query.assignedUser = user._id;
   } else if (user.role === UserRole.ADMIN) {

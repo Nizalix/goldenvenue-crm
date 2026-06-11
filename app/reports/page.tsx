@@ -14,7 +14,7 @@ export default async function ReportsPage() {
   }
 
   // Only Manager and TL can access reports
-  if (![UserRole.MANAGER, UserRole.TEAM_LEADER].includes(user.role as UserRole)) {
+  if (![UserRole.ADMIN].includes(user.role as UserRole)) {
     redirect("/dashboard");
   }
 
@@ -23,7 +23,7 @@ export default async function ReportsPage() {
       <div className="flex h-screen bg-gray-50 dark:bg-gray-950">
         <Sidebar userRole={user.role} userName={user.name} />
         <div className="flex-1 flex flex-col overflow-hidden lg:ml-0">
-          <TopBar title={user.role === UserRole.MANAGER ? "Team Reports" : "User Reports"} />
+          <TopBar title={user.role === UserRole.ADMIN ? "Team Reports" : "User Reports"} />
           <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50 dark:bg-gray-950">
             <TeamReports userRole={user.role} userId={user._id.toString()} />
           </main>
