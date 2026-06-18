@@ -17,6 +17,7 @@ interface Lead {
   email: string;
   phone?: string;
   status: LeadStatus;
+  source: string;
   assignedUser: { name: string; email: string };
   createdAt: string;
   updatedAt: string;
@@ -152,6 +153,27 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
     setPage(1);
   };
 
+  const updateLeadStatus = async (leadId: string, newStatus: LeadStatus) => {
+    try {
+      const res = await fetch(`/api/leads/${leadId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      
+      if (res.ok) {
+        // Update the lead in the local state
+        setLeads(leads.map(lead => 
+          lead._id === leadId ? { ...lead, status: newStatus } : lead
+        ));
+      }
+    } catch (error) {
+      console.error("Failed to update lead status:", error);
+    }
+  };
+
   return (
     <div className="space-y-4">
       {/* Quick Search Bar */}
@@ -224,18 +246,25 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
       ) : (
         <>
           <div className="overflow-x-auto -mx-4 sm:mx-0">
-            <table className="w-full border-collapse min-w-[640px]">
+            <table className="w-full border-collapse min-w-160">
               <thead>
                 <tr className="border-b border-gray-200 dark:border-gray-800">
                   <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
+                    Serial No
+                  </th>
+                  <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
                     Name
+                  </th>
+                   <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden md:table-cell">
+                    Phone
                   </th>
                   <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden sm:table-cell">
                     Email
                   </th>
-                  <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden md:table-cell">
-                    Phone
+                  <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden sm:table-cell">
+                    Source
                   </th>
+                 
                   <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
                     Status
                   </th>
@@ -250,11 +279,14 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                 </tr>
               </thead>
               <tbody>
-                {leads.map((lead) => (
+                {leads.map((lead, index) => (
                   <tr
                     key={lead._id}
                     className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
                   >
+                    <td className="px-3 sm:px-4 py-3">
+                      {page * leads.length + index + 1}
+                    </td>
                     <td className="px-3 sm:px-4 py-3">
                       <Link
                         href={`/leads/${lead._id}`}
@@ -266,14 +298,28 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                         {lead.email}
                       </div>
                     </td>
+                     <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden md:table-cell">
+                      {lead?.phone || "N/A"}
+                    </td>
                     <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
-                      {lead.email}
+                      {lead?.email}
                     </td>
-                    <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden md:table-cell">
-                      {lead.phone || "N/A"}
+                    <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
+                      {lead?.source?.toUpperCase() || "N/A"}
                     </td>
+                   
                     <td className="px-3 sm:px-4 py-3">
-                      <StatusBadge status={lead.status} />
+                      <Select
+                        value={lead.status}
+                        onChange={(e) => updateLeadStatus(lead._id, e.target.value as LeadStatus)}
+                        className="w-auto min-w-35"
+                      >
+                        {Object.values(LeadStatus).map((status) => (
+                          <option key={status} value={status}>
+                            {status.charAt(0).toUpperCase() + status.slice(1).replace("-", " ")}
+                          </option>
+                        ))}
+                      </Select>
                     </td>
                     {userRole === UserRole.ADMIN && (
                       <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden lg:table-cell">

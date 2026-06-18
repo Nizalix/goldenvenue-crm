@@ -50,6 +50,7 @@ export interface ILead extends Document {
   comments: IComment[];
   activityLogs: IActivityLog[];
   isDeleted: boolean;
+  rawData?: Record<string, any>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -202,9 +203,13 @@ const LeadSchema: Schema = new Schema(
     followUps: [FollowUpSchema],
     comments: [CommentSchema],
     activityLogs: [ActivityLogSchema],
-    isDeleted: {
+     isDeleted: {
       type: Boolean,
       default: false,
+    },
+    rawData: {
+      type: Schema.Types.Mixed,
+      default: null,
     },
   },
   {

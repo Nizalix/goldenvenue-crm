@@ -183,7 +183,7 @@ async function handlePost(req: NextRequest, user: any) {
 
   await connectDB();
 
-  // Only admin can create leads
+  // Only admin can create leads manually
   if (user.role !== UserRole.ADMIN) {
     return Response.json(
       { error: "Only admin can create leads" },
@@ -199,8 +199,7 @@ async function handlePost(req: NextRequest, user: any) {
       { status: 400 }
     );
   }
-  
-  // Validate ObjectId format
+
   if (!/^[0-9a-fA-F]{24}$/.test(validatedData.assignedUser)) {
     return Response.json(
       { error: "Invalid user ID format" },
@@ -208,7 +207,6 @@ async function handlePost(req: NextRequest, user: any) {
     );
   }
 
-  // Check if user can assign to this user
   const canAssign = await canAssignToUser(user._id.toString(), validatedData.assignedUser);
   if (!canAssign) {
     return Response.json(
