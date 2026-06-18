@@ -285,7 +285,7 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                     className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
                   >
                     <td className="px-3 sm:px-4 py-3">
-                      {page * leads.length + index + 1}
+                      {index + 1}
                     </td>
                     <td className="px-3 sm:px-4 py-3">
                       <Link

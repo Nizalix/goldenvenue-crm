@@ -3,7 +3,6 @@ import crypto from "crypto";
 import { createLeadFromWebhook } from "@/lib/integrations/webhook-utils";
 import { LeadSource } from "@/lib/constants";
 
-// Google Ads webhook verification
 function verifyGoogleAdsWebhook(
   payload: string,
   signature: string,
@@ -23,11 +22,8 @@ export async function POST(req: NextRequest) {
   try {
     const payload = await req.text();
     const signature = req.headers.get("x-google-signature") || "";
-
-    // Get secret from env (or you can store per-integration in DB)
     const secret = process.env.GOOGLE_ADS_WEBHOOK_SECRET || "";
 
-    // Skip verification if no secret configured (dev mode)
     if (secret && signature) {
       const isValid = verifyGoogleAdsWebhook(payload, signature, secret);
       if (!isValid) {
@@ -37,8 +33,6 @@ export async function POST(req: NextRequest) {
 
     const data = JSON.parse(payload);
 
-    // Google Ads lead form data structure
-    // https://developers.google.com/google-ads/api/docs/webhooks/lead-form-extensions
     const leadData = {
       name: data.userColumnData?.find((f: any) => f.columnName === "FULL_NAME")?.stringValue
         || data.userColumnData?.find((f: any) => f.columnName === "FIRST_NAME")?.stringValue
@@ -69,7 +63,6 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// Google Ads sends a verification challenge during webhook setup
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const challenge = searchParams.get("hub.challenge");

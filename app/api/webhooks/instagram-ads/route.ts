@@ -3,7 +3,6 @@ import crypto from "crypto";
 import { createLeadFromWebhook } from "@/lib/integrations/webhook-utils";
 import { LeadSource } from "@/lib/constants";
 
-// Instagram uses same verification as Facebook (same platform)
 function verifyInstagramWebhook(
   payload: string,
   signature: string,
@@ -23,8 +22,7 @@ export async function POST(req: NextRequest) {
   try {
     const payload = await req.text();
     const signature = req.headers.get("x-hub-signature-256") || "";
-
-    const appSecret = process.env.FACEBOOK_APP_SECRET || ""; // Instagram uses same app
+    const appSecret = process.env.FACEBOOK_APP_SECRET || "";
 
     if (appSecret && signature) {
       const isValid = verifyInstagramWebhook(payload, signature, appSecret);
@@ -34,8 +32,6 @@ export async function POST(req: NextRequest) {
     }
 
     const data = JSON.parse(payload);
-
-    // Instagram lead ads use same structure as Facebook
     const entry = data.entry?.[0];
     const changes = entry?.changes?.[0];
 
@@ -62,7 +58,7 @@ export async function POST(req: NextRequest) {
 
     return Response.json({
       success: true,
-      leadId: result.lead?._id,
+      leadId: result?.lead?._id,
       isDuplicate: result.isDuplicate,
     });
   } catch (error: any) {
@@ -74,7 +70,6 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// Instagram uses same verification as Facebook
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const mode = searchParams.get("hub.mode");

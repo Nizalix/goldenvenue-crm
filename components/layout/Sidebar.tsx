@@ -14,6 +14,7 @@ import {
   TrendingUp,
   Calendar,
   History,
+  Link2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UserRole } from "@/lib/constants";
@@ -77,6 +78,12 @@ export function Sidebar({ userRole, userName }: SidebarProps) {
             title: "Login History",
             href: "/login-history",
             icon: History,
+            roles: [UserRole.ADMIN],
+          },
+           {
+            title: "Integrations",
+            href: "/settings/integrations",
+            icon: Link2, // <-- import this from lucide-react
             roles: [UserRole.ADMIN],
           },
         ]

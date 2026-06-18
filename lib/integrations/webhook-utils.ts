@@ -3,7 +3,7 @@ import connectDB from "@/lib/db";
 import Lead from "@/models/Lead";
 import Integration from "@/models/Integration";
 import User from "@/models/User";
-import { LeadStatus, LeadSource } from "@/lib/constants";
+import { LeadStatus, LeadSource, UserRole } from "@/lib/constants";
 
 export interface WebhookLeadData {
   name: string;
@@ -13,6 +13,36 @@ export interface WebhookLeadData {
   source: LeadSource;
   externalId?: string;
   rawData?: Record<string, any>;
+}
+
+// Round-robin: track last assigned user per integration type in memory
+// For production with multiple servers, use Redis or a DB counter
+const lastAssignedIndex: Record<string, number> = {
+  "google-ads": -1,
+  "facebook-ads": -1,
+  "instagram-ads": -1,
+};
+
+async function getNextEmployee(integrationType: string): Promise<any> {
+  await connectDB();
+
+  // Get all active employees, sorted by createdAt for consistent ordering
+  const employees = await User.find({
+    role: UserRole.EMPLOYEE,
+    isActive: true,
+    isDeleted: false,
+  }).sort({ createdAt: 1 }).lean();
+
+  if (employees.length === 0) {
+    throw new Error("No active employees found for lead distribution");
+  }
+
+  // Get next index
+  const currentIndex = lastAssignedIndex[integrationType];
+  const nextIndex = (currentIndex + 1) % employees.length;
+  lastAssignedIndex[integrationType] = nextIndex;
+
+  return employees[nextIndex];
 }
 
 export async function createLeadFromWebhook(
@@ -31,18 +61,33 @@ export async function createLeadFromWebhook(
     throw new Error(`No active integration found for ${integrationType}`);
   }
 
-  // Verify assigned user exists and is active
-  const assignedUser = await User.findOne({
-    _id: integration.assignedUser,
-    isDeleted: false,
-    isActive: true,
-  });
+  // Determine assigned user
+  let assignedUser: any;
+  let assignedUserId: mongoose.Types.ObjectId;
+  let distributionNote = "";
 
-  if (!assignedUser) {
-    throw new Error(`Assigned user for ${integrationType} integration is invalid or inactive`);
+  if (integration.assignedUser && !integration.distributeToAll) {
+    // Specific user assigned
+    assignedUser = await User.findOne({
+      _id: integration.assignedUser,
+      isDeleted: false,
+      isActive: true,
+    });
+
+    if (!assignedUser) {
+      throw new Error(`Assigned user for ${integrationType} is invalid or inactive`);
+    }
+
+    assignedUserId = assignedUser._id;
+    distributionNote = `assigned to ${assignedUser.name}`;
+  } else {
+    // Distribute round-robin to all active employees
+    assignedUser = await getNextEmployee(integrationType);
+    assignedUserId = assignedUser._id;
+    distributionNote = `distributed round-robin to ${assignedUser.name}`;
   }
 
-  // Check for duplicate by externalId if provided
+  // Check for duplicate by externalId
   if (leadData.externalId) {
     const existing = await Lead.findOne({
       "rawData.externalId": leadData.externalId,
@@ -82,8 +127,8 @@ export async function createLeadFromWebhook(
     address: leadData.address || "Not provided",
     source: leadData.source,
     status: LeadStatus.NEW,
-    assignedUser: integration.assignedUser,
-    createdBy: integration.assignedUser, // System-created, but use assigned user
+    assignedUser: assignedUserId,
+    createdBy: assignedUserId,
     isDeleted: false,
     rawData: {
       ...leadData.rawData,
@@ -94,14 +139,15 @@ export async function createLeadFromWebhook(
 
   lead.activityLogs.push({
     action: "created",
-    description: `Lead created from ${integrationType} integration`,
-    performedBy: integration.assignedUser,
+    description: `Lead created from ${integrationType} integration (${distributionNote})`,
+    performedBy: assignedUserId,
     performedByName: assignedUser.name,
     createdAt: new Date(),
     metadata: {
       source: leadData.source,
       integrationType,
       externalId: leadData.externalId,
+      distributed: integration.distributeToAll || !integration.assignedUser,
     },
   });
 
