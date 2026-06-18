@@ -3,7 +3,6 @@ import crypto from "crypto";
 import { createLeadFromWebhook } from "@/lib/integrations/webhook-utils";
 import { LeadSource } from "@/lib/constants";
 
-// Facebook webhook verification
 function verifyFacebookWebhook(
   payload: string,
   signature: string,
@@ -23,10 +22,8 @@ export async function POST(req: NextRequest) {
   try {
     const payload = await req.text();
     const signature = req.headers.get("x-hub-signature-256") || "";
-
     const appSecret = process.env.FACEBOOK_APP_SECRET || "";
 
-    // Skip verification in dev if no secret
     if (appSecret && signature) {
       const isValid = verifyFacebookWebhook(payload, signature, appSecret);
       if (!isValid) {
@@ -35,9 +32,6 @@ export async function POST(req: NextRequest) {
     }
 
     const data = JSON.parse(payload);
-
-    // Facebook sends lead data in changes array
-    // https://developers.facebook.com/docs/marketing-api/guides/lead-ads/webhooks/
     const entry = data.entry?.[0];
     const changes = entry?.changes?.[0];
 
@@ -47,7 +41,6 @@ export async function POST(req: NextRequest) {
 
     const leadValue = changes.value;
 
-    // Facebook lead data structure
     const leadData = {
       name: leadValue.field_data?.find((f: any) => f.name === "full_name")?.values?.[0]
         || leadValue.field_data?.find((f: any) => f.name === "first_name")?.values?.[0]
@@ -78,7 +71,6 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// Facebook webhook verification challenge
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const mode = searchParams.get("hub.mode");

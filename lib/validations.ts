@@ -156,6 +156,8 @@ export const addCommunicationSchema = z.object({
   date: z.string().min(1, "Communication date is required"),
 });
 
+
+
 export const createLeadFromWebhookSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email address").optional(),
@@ -165,5 +167,5 @@ export const createLeadFromWebhookSchema = z.object({
   status: z.nativeEnum(LeadStatus).optional(),
   assignedUser: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid user ID").optional(),
   externalId: z.string().optional(),
-  rawData: z.record(z.string(), z.any()).optional(),  // ← FIXED
+  rawData: z.record(z.string(), z.any()).optional(),
 });

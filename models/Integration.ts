@@ -5,12 +5,13 @@ export type IntegrationType = "google-ads" | "facebook-ads" | "instagram-ads";
 export interface IIntegration extends Document {
   type: IntegrationType;
   isActive: boolean;
-  assignedUser: mongoose.Types.ObjectId; // Which user receives leads from this integration
+  assignedUser?: mongoose.Types.ObjectId | null;
+  distributeToAll: boolean;
   webhookSecret?: string;
   accessToken?: string;
   refreshToken?: string;
   expiresAt?: Date;
-  config?: Record<string, any>; // Extra platform-specific config
+  config?: Record<string, any>;
   createdBy: mongoose.Types.ObjectId;
   updatedBy?: mongoose.Types.ObjectId;
   createdAt: Date;
@@ -23,7 +24,7 @@ const IntegrationSchema: Schema = new Schema(
       type: String,
       enum: ["google-ads", "facebook-ads", "instagram-ads"],
       required: true,
-      unique: true, // Only one config per integration type
+      unique: true,
     },
     isActive: {
       type: Boolean,
@@ -32,7 +33,11 @@ const IntegrationSchema: Schema = new Schema(
     assignedUser: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      default: null,
+    },
+    distributeToAll: {
+      type: Boolean,
+      default: true,
     },
     webhookSecret: {
       type: String,
