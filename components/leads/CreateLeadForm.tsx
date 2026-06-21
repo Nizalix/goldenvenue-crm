@@ -118,7 +118,7 @@ export function CreateLeadForm({ userRole, userId }: CreateLeadFormProps) {
             </div>
           </div>
           <div>
-            <Label htmlFor="address">Address *</Label>
+            <Label htmlFor="address">Location/Address *</Label>
             <Textarea id="address" name="address" required />
           </div>
           {[UserRole.ADMIN].includes(userRole as UserRole) && (
@@ -157,7 +157,7 @@ export function CreateLeadForm({ userRole, userId }: CreateLeadFormProps) {
               </Select>
             </div>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-4">
             <div>
               <Label htmlFor="eventDate">Event Date</Label>
               <Input id="eventDate" name="eventDate" type="date" />
@@ -169,6 +169,10 @@ export function CreateLeadForm({ userRole, userId }: CreateLeadFormProps) {
             <div>
               <Label htmlFor="occasion">Occasion</Label>
               <Input id="occasion" name="occasion" placeholder="e.g., Wedding, Birthday" />
+            </div>
+            <div>
+              <Label htmlFor="budget">Budget ($)</Label>
+              <Input id="budget" name="budget" type="number" min="0" step="0.01" placeholder="Enter budget" />
             </div>
           </div>
           <div className="flex gap-4">

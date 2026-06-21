@@ -16,9 +16,15 @@ interface Lead {
   name: string;
   email: string;
   phone?: string;
+  address: string;
   status: LeadStatus;
   source: string;
   assignedUser: { name: string; email: string };
+  eventDate?: string;
+  numberOfPeople?: number;
+  location?: string;
+  occasion?: string;
+  budget?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -259,20 +265,32 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                     Phone
                   </th>
                   <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden sm:table-cell">
-                    Email
+                    Event Date
+                  </th>
+                  <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden sm:table-cell">
+                    No. of People
+                  </th>
+                  <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden sm:table-cell">
+                    Location
+                  </th>
+                  <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden sm:table-cell">
+                    Occasion
+                  </th>
+                  <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden sm:table-cell">
+                    Budget
+                  </th>
+                  <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
+                    Status
                   </th>
                   <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden sm:table-cell">
                     Source
-                  </th>
-                 
-                  <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
-                    Status
                   </th>
                   {userRole === UserRole.ADMIN && (
                     <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden lg:table-cell">
                       Assigned To
                     </th>
                   )}
+                  
                   <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden md:table-cell">
                     Updated
                   </th>
@@ -302,12 +320,20 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                       {lead?.phone || "N/A"}
                     </td>
                     <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
-                      {lead?.email}
+                      {lead.eventDate ? dayjs(lead.eventDate).format("MMM D, YYYY") : "N/A"}
                     </td>
                     <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
-                      {lead?.source?.toUpperCase() || "N/A"}
+                      {lead.numberOfPeople || "N/A"}
                     </td>
-                   
+                    <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
+                      {lead.address || "N/A"}
+                    </td>
+                    <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
+                      {lead.occasion || "N/A"}
+                    </td>
+                    <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
+                      {lead.budget ? `${lead.budget.toLocaleString()}` : "N/A"}
+                    </td>
                     <td className="px-3 sm:px-4 py-3">
                       <Select
                         value={lead.status}
@@ -320,6 +346,9 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                           </option>
                         ))}
                       </Select>
+                    </td>
+                    <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
+                      {lead?.source?.toUpperCase() || "N/A"}
                     </td>
                     {userRole === UserRole.ADMIN && (
                       <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden lg:table-cell">

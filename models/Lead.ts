@@ -54,6 +54,7 @@ export interface ILead extends Document {
   eventDate?: Date;
   numberOfPeople?: number;
   occasion?: string;
+  budget?: number;
   createdAt: Date;
   updatedAt: Date; }
 
@@ -225,6 +226,10 @@ const LeadSchema: Schema = new Schema(
       type: String,
       required: false,
       trim: true,
+    },
+    budget: {
+      type: Number,
+      required: false,
     },
   },
   {
