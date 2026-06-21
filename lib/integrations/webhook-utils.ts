@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import Lead from "@/models/Lead";
 import Integration from "@/models/Integration";
 import User from "@/models/User";
+import WebhookLog from "@/models/WebhookLog";
 import { LeadStatus, LeadSource, UserRole } from "@/lib/constants";
 
 export interface WebhookLeadData {
@@ -45,9 +46,56 @@ async function getNextEmployee(integrationType: string): Promise<any> {
   return employees[nextIndex];
 }
 
+export async function createWebhookLog(
+  source: string,
+  payload: Record<string, any>,
+  headers: Record<string, any>,
+  ipAddress?: string,
+  eventType?: string
+) {
+  await connectDB();
+  
+  const webhookLog = await WebhookLog.create({
+    source,
+    rawPayload: payload,
+    headers,
+    ipAddress,
+    eventType,
+    processed: false,
+    processingAttempts: 0,
+  });
+  
+  return webhookLog;
+}
+
+export async function updateWebhookLogStatus(
+  logId: mongoose.Types.ObjectId,
+  processed: boolean,
+  error?: string,
+  leadId?: mongoose.Types.ObjectId
+) {
+  await connectDB();
+  
+  const updateData: any = {
+    processed,
+    processingAttempts: { $inc: 1 },
+  };
+  
+  if (error) {
+    updateData.processingError = error;
+  }
+  
+  if (leadId) {
+    updateData.leadCreated = leadId;
+  }
+  
+  await WebhookLog.findByIdAndUpdate(logId, updateData);
+}
+
 export async function createLeadFromWebhook(
   integrationType: "google-ads" | "facebook-ads" | "instagram-ads",
-  leadData: WebhookLeadData
+  leadData: WebhookLeadData,
+  webhookLogId?: mongoose.Types.ObjectId
 ) {
   await connectDB();
 
@@ -157,5 +205,17 @@ export async function createLeadFromWebhook(
     .populate("assignedUser", "name email")
     .populate("createdBy", "name email");
 
-  return { lead: populatedLead, isDuplicate: false };
+  // Update webhook log if provided
+  if (webhookLogId) {
+    await updateWebhookLogStatus(webhookLogId, true, undefined, lead._id);
+  }
+  
+  return { lead: populatedLead, isDuplicate: false, logId: webhookLogId };
+}
+
+export async function logWebhookError(
+  webhookLogId: mongoose.Types.ObjectId,
+  error: string
+) {
+  await updateWebhookLogStatus(webhookLogId, false, error);
 }

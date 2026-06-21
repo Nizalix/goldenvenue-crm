@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import crypto from "crypto";
-import { createLeadFromWebhook } from "@/lib/integrations/webhook-utils";
+import { createLeadFromWebhook, createWebhookLog, logWebhookError, updateWebhookLogStatus } from "@/lib/integrations/webhook-utils";
 import { LeadSource } from "@/lib/constants";
 
 function verifyInstagramWebhook(
@@ -19,24 +19,48 @@ function verifyInstagramWebhook(
 }
 
 export async function POST(req: NextRequest) {
+  let webhookLogId;
   try {
     const payload = await req.text();
     const signature = req.headers.get("x-hub-signature-256") || "";
     const appSecret = process.env.FACEBOOK_APP_SECRET || "";
 
+    // Parse data for logging
+    const data = JSON.parse(payload);
+    
+    // Log the incoming webhook first
+    const headersObj: Record<string, any> = {};
+    req.headers.forEach((value, key) => {
+      headersObj[key] = value;
+    });
+    
+    const ipAddress = req.headers.get("x-forwarded-for") || 
+      req.headers.get("x-real-ip") ||
+      "unknown";
+    
+    const entry = data.entry?.[0];
+    const changes = entry?.changes?.[0];
+    
+    const webhookLog = await createWebhookLog(
+      "instagram-ads",
+      data,
+      headersObj,
+      ipAddress,
+      changes?.field || "unknown"
+    );
+    webhookLogId = webhookLog._id;
+
     if (appSecret && signature) {
       const isValid = verifyInstagramWebhook(payload, signature, appSecret);
       if (!isValid) {
+        await logWebhookError(webhookLogId, "Invalid webhook signature");
         return Response.json({ error: "Invalid signature" }, { status: 401 });
       }
     }
 
-    const data = JSON.parse(payload);
-    const entry = data.entry?.[0];
-    const changes = entry?.changes?.[0];
-
     if (!changes || changes.field !== "leadgen") {
-      return Response.json({ status: "No lead data" });
+      await updateWebhookLogStatus(webhookLogId, true, "No lead data to process");
+      return Response.json({ status: "No lead data", logId: webhookLogId });
     }
 
     const leadValue = changes.value;
@@ -54,15 +78,22 @@ export async function POST(req: NextRequest) {
       rawData: leadValue,
     };
 
-    const result = await createLeadFromWebhook("instagram-ads", leadData);
+    const result = await createLeadFromWebhook("instagram-ads", leadData, webhookLogId);
 
     return Response.json({
       success: true,
       leadId: result?.lead?._id,
       isDuplicate: result.isDuplicate,
+      logId: webhookLogId,
     });
   } catch (error: any) {
     console.error("Instagram Ads webhook error:", error);
+    
+    // Log the error if we have a webhook log ID
+    if (webhookLogId) {
+      await logWebhookError(webhookLogId, error.message || "Unknown error occurred");
+    }
+    
     return Response.json(
       { error: error.message || "Failed to process lead" },
       { status: 500 }
