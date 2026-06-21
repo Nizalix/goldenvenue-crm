@@ -51,9 +51,12 @@ export interface ILead extends Document {
   activityLogs: IActivityLog[];
   isDeleted: boolean;
   rawData?: Record<string, any>;
+  eventDate?: Date;
+  numberOfPeople?: number;
+  occasion?: string;
+  budget?: number;
   createdAt: Date;
-  updatedAt: Date;
-}
+  updatedAt: Date; }
 
 const FollowUpSchema = new Schema(
   {
@@ -210,6 +213,23 @@ const LeadSchema: Schema = new Schema(
     rawData: {
       type: Schema.Types.Mixed,
       default: null,
+    },
+    eventDate: {
+      type: Date,
+      required: false,
+    },
+    numberOfPeople: {
+      type: Number,
+      required: false,
+    },
+    occasion: {
+      type: String,
+      required: false,
+      trim: true,
+    },
+    budget: {
+      type: Number,
+      required: false,
     },
   },
   {
