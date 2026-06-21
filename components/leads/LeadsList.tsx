@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Search, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { Tooltip } from "@/components/ui/tooltip";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LeadStatus, UserRole } from "@/lib/constants";
 import { Card, CardContent } from "@/components/ui/card";
@@ -325,8 +326,12 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                     <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
                       {lead.numberOfPeople || "N/A"}
                     </td>
-                    <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
-                      {lead.address || "N/A"}
+                    <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell max-w-40 truncate">
+                      {lead.address ? (
+                        <Tooltip text={lead.address}>
+                          <span className="cursor-help">{lead.address.length > 20 ? lead.address.substring(0, 20) + "..." : lead.address}</span>
+                        </Tooltip>
+                      ) : "N/A"}
                     </td>
                     <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
                       {lead.occasion || "N/A"}
