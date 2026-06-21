@@ -84,6 +84,9 @@ export const updateLeadSchema = z.object({
     .min(1, "Assigned user is required")
     .regex(/^[0-9a-fA-F]{24}$/, "Invalid user ID format")
     .optional(),
+  eventDate: z.string().optional(),
+  numberOfPeople: z.number().int().positive().optional(),
+  occasion: z.string().optional(),
 });
 
 export const addCommentSchema = z.object({

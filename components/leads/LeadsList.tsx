@@ -323,7 +323,7 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                     </td>
                     {userRole === UserRole.ADMIN && (
                       <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden lg:table-cell">
-                        {lead.assignedUser.name}
+                        {lead.assignedUser?.name || "Unassigned"}
                       </td>
                     )}
                     <td className="px-3 sm:px-4 py-3 text-sm text-gray-500 dark:text-gray-400 hidden md:table-cell">

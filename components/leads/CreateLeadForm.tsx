@@ -157,6 +157,20 @@ export function CreateLeadForm({ userRole, userId }: CreateLeadFormProps) {
               </Select>
             </div>
           </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            <div>
+              <Label htmlFor="eventDate">Event Date</Label>
+              <Input id="eventDate" name="eventDate" type="date" />
+            </div>
+            <div>
+              <Label htmlFor="numberOfPeople">Number of People</Label>
+              <Input id="numberOfPeople" name="numberOfPeople" type="number" min="1" />
+            </div>
+            <div>
+              <Label htmlFor="occasion">Occasion</Label>
+              <Input id="occasion" name="occasion" placeholder="e.g., Wedding, Birthday" />
+            </div>
+          </div>
           <div className="flex gap-4">
             <Button type="submit" disabled={loading}>
               {loading ? "Creating..." : "Create Lead"}

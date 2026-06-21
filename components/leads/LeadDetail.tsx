@@ -59,6 +59,9 @@ interface Lead {
       [key: string]: any;
     };
   }>;
+  eventDate?: string;
+  numberOfPeople?: number;
+  occasion?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -305,6 +308,36 @@ export function LeadDetail({ leadId, userRole, userId }: LeadDetailProps) {
                       required
                     />
                   </div>
+                  <div className="grid gap-4 md:grid-cols-3">
+                    <div>
+                      <Label htmlFor="eventDate">Event Date</Label>
+                      <Input
+                        id="eventDate"
+                        name="eventDate"
+                        type="date"
+                        defaultValue={lead.eventDate?.split('T')[0] || ''}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="numberOfPeople">Number of People</Label>
+                      <Input
+                        id="numberOfPeople"
+                        name="numberOfPeople"
+                        type="number"
+                        min="1"
+                        defaultValue={lead.numberOfPeople || ''}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="occasion">Occasion</Label>
+                      <Input
+                        id="occasion"
+                        name="occasion"
+                        defaultValue={lead.occasion || ''}
+                        placeholder="e.g., Wedding, Birthday"
+                      />
+                    </div>
+                  </div>
                   <div className="grid gap-4 md:grid-cols-2">
                     <div>
                       <Label htmlFor="source">Source</Label>
@@ -403,6 +436,28 @@ export function LeadDetail({ leadId, userRole, userId }: LeadDetailProps) {
                     <Label>Address</Label>
                     <p className="text-sm font-medium">{lead.address}</p>
                   </div>
+                  {(lead.eventDate || lead.numberOfPeople || lead.occasion) && (
+                    <div className="grid gap-4 md:grid-cols-3">
+                      {lead.eventDate && (
+                        <div>
+                          <Label>Event Date</Label>
+                          <p className="text-sm font-medium">{dayjs(lead.eventDate).format("MMM D, YYYY")}</p>
+                        </div>
+                      )}
+                      {lead.numberOfPeople && (
+                        <div>
+                          <Label>Number of People</Label>
+                          <p className="text-sm font-medium">{lead.numberOfPeople}</p>
+                        </div>
+                      )}
+                      {lead.occasion && (
+                        <div>
+                          <Label>Occasion</Label>
+                          <p className="text-sm font-medium">{lead.occasion}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div className="grid gap-4 md:grid-cols-2">
                     <div>
                       <Label>Created By</Label>
