@@ -49,6 +49,13 @@ export const createLeadSchema = z.preprocess(
       if (data.phone === "") {
         processed.phone = undefined;
       }
+      // Delete empty number fields to prevent coercion to 0
+      if (data.numberOfPeople === "") {
+        delete processed.numberOfPeople;
+      }
+      if (data.budget === "") {
+        delete processed.budget;
+      }
       return processed;
     }
     return data;
@@ -68,26 +75,55 @@ export const createLeadSchema = z.preprocess(
       .string()
       .regex(/^[0-9a-fA-F]{24}$/, "Invalid user ID format")
       .optional(),
+    eventDate: z.string().optional(),
+    numberOfPeople: z.coerce.number().int().min(1).optional().or(z.literal("")),
+    occasion: z.string().optional(),
+    budget: z.coerce.number().min(0).optional().or(z.literal(""))
   })
 );
 
-export const updateLeadSchema = z.object({
-  name: z.string().min(1, "Name is required").optional(),
-  email: z.string().email("Invalid email address").optional(),
-  phone: z.string().optional(),
-  address: z.string().min(1, "Address is required").optional(),
-  source: z.nativeEnum(LeadSource).optional(),
-  businessType: z.nativeEnum(BusinessType).optional(),
-  status: z.nativeEnum(LeadStatus).optional(),
-  assignedUser: z
-    .string()
-    .min(1, "Assigned user is required")
-    .regex(/^[0-9a-fA-F]{24}$/, "Invalid user ID format")
-    .optional(),
-  eventDate: z.string().optional(),
-  numberOfPeople: z.number().int().positive().optional(),
-  occasion: z.string().optional(),
-});
+export const updateLeadSchema = z.preprocess(
+  (data: any) => {
+    if (data && typeof data === "object") {
+      const processed: any = { ...data };
+      // Convert empty string to undefined for email
+      if (data.email === "") {
+        processed.email = undefined;
+      }
+      // Convert empty string to undefined for phone
+      if (data.phone === "") {
+        processed.phone = undefined;
+      }
+      // Delete empty number fields to prevent coercion to 0
+      if (data.numberOfPeople === "") {
+        delete processed.numberOfPeople;
+      }
+      if (data.budget === "") {
+        delete processed.budget;
+      }
+      return processed;
+    }
+    return data;
+  },
+  z.object({
+    name: z.string().min(1, "Name is required").optional(),
+    email: z.string().email("Invalid email address").optional(),
+    phone: z.string().optional(),
+    address: z.string().min(1, "Address is required").optional(),
+    source: z.nativeEnum(LeadSource).optional(),
+    businessType: z.nativeEnum(BusinessType).optional(),
+    status: z.nativeEnum(LeadStatus).optional(),
+    assignedUser: z
+      .string()
+      .min(1, "Assigned user is required")
+      .regex(/^[0-9a-fA-F]{24}$/, "Invalid user ID format")
+      .optional(),
+    eventDate: z.string().optional(),
+    numberOfPeople: z.coerce.number().int().min(1).optional().or(z.literal("")),
+    occasion: z.string().optional(),
+    budget: z.coerce.number().min(0).optional().or(z.literal(""))
+  })
+);
 
 export const addCommentSchema = z.object({
   text: z.string().min(1, "Comment text is required"),
