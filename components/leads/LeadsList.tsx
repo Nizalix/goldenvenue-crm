@@ -44,6 +44,8 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
   const [users, setUsers] = useState<Array<{ id: string; name: string; email: string }>>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [refreshCountdown, setRefreshCountdown] = useState(60);
+  const [refreshInterval, setRefreshInterval] = useState(60); // Default 1 minute
   const [filters, setFilters] = useState<FilterState>({
     search: "",
     name: "",
@@ -68,6 +70,26 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
   useEffect(() => {
     fetchLeads();
   }, [search, statusFilter, assignedUserFilter, page, filters]);
+
+  // Auto-refresh with countdown timer
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setRefreshCountdown((prev) => {
+        if (prev <= 1) {
+          fetchLeads();
+          return refreshInterval;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [refreshInterval]);
+
+  // Reset countdown when refresh interval changes
+  useEffect(() => {
+    setRefreshCountdown(refreshInterval);
+  }, [refreshInterval]);
 
   const fetchUsers = async () => {
     // All roles that can assign leads should fetch their assignable users
@@ -232,6 +254,23 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
           </div>
         </CardContent>
       </Card>
+
+      {/* Auto-refresh controls */}
+      <div className="flex items-center justify-end gap-4">
+        <span className="text-sm text-gray-500 dark:text-gray-400">
+          Refreshing in <span className="font-semibold text-blue-600 dark:text-blue-400">{refreshCountdown}s</span>
+        </span>
+        <select
+          value={refreshInterval}
+          onChange={(e) => setRefreshInterval(parseInt(e.target.value))}
+          className="text-sm border border-gray-300 dark:border-gray-700 rounded-md px-2 py-1 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300"
+        >
+          <option value={60}>1 min</option>
+          <option value={120}>2 min</option>
+          <option value={300}>5 min</option>
+          <option value={600}>10 min</option>
+        </select>
+      </div>
 
       {/* Advanced Filters */}
       <AdvancedFilters
