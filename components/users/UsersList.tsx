@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Edit, Trash2 } from "lucide-react";
+import { Plus, Edit, Trash2, Key } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -30,6 +30,7 @@ export function UsersList() {
   const [loading, setLoading] = useState(true);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [formData, setFormData] = useState({
     name: "",
@@ -37,6 +38,10 @@ export function UsersList() {
     password: "",
     role: UserRole.EMPLOYEE,
     reportingTo: "",
+  });
+  const [passwordFormData, setPasswordFormData] = useState({
+    newPassword: "",
+    confirmPassword: "",
   });
   const [currentUserRole, setCurrentUserRole] = useState<UserRole>(UserRole.EMPLOYEE);
   const [availableManagers, setAvailableManagers] = useState<Array<{ id: string; name: string; role: UserRole }>>([]);
@@ -176,13 +181,47 @@ export function UsersList() {
     setEditDialogOpen(true);
   };
 
+  const openPasswordDialog = (user: User) => {
+    setSelectedUser(user);
+    setPasswordFormData({ newPassword: "", confirmPassword: "" });
+    setPasswordDialogOpen(true);
+  };
+
+  const handlePasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedUser) return;
+
+    if (passwordFormData.newPassword !== passwordFormData.confirmPassword) {
+      addToast({ title: "Error", description: "Passwords do not match", variant: "error" });
+      return;
+    }
+
+    if (passwordFormData.newPassword.length < 6) {
+      addToast({ title: "Error", description: "Password must be at least 6 characters long", variant: "error" });
+      return;
+    }
+
+    const res = await fetch(`/api/users/${selectedUser._id}/change-password`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ newPassword: passwordFormData.newPassword }),
+    });
+
+    if (res.ok) {
+      addToast({ title: "Success", description: "Password changed successfully", variant: "success" });
+      setPasswordDialogOpen(false);
+      setSelectedUser(null);
+    } else {
+      const error = await res.json();
+      addToast({ title: "Error", description: error.error || "Failed to change password", variant: "error" });
+    }
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-          
              All Users
-            
         </h2>
         {currentUserRole === UserRole.ADMIN && (
           <Button onClick={() => setCreateDialogOpen(true)}>
@@ -240,6 +279,13 @@ export function UsersList() {
                               onClick={() => openEditDialog(user)}
                             >
                               <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => openPasswordDialog(user)}
+                            >
+                              <Key className="h-4 w-4" />
                             </Button>
                             <Button
                               variant="ghost"
@@ -416,7 +462,46 @@ export function UsersList() {
               <Button type="button" variant="outline" onClick={() => setEditDialogOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit">Save Changes</Button>
+              <Button type="submit">Update User</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Change User Password</DialogTitle>
+            <DialogDescription>Change password for {selectedUser?.name}.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handlePasswordChange} className="space-y-4">
+            <div>
+              <Label htmlFor="new-password">New Password</Label>
+              <Input
+                id="new-password"
+                type="password"
+                value={passwordFormData.newPassword}
+                onChange={(e) => setPasswordFormData({ ...passwordFormData, newPassword: e.target.value })}
+                required
+                minLength={6}
+              />
+            </div>
+            <div>
+              <Label htmlFor="confirm-password">Confirm New Password</Label>
+              <Input
+                id="confirm-password"
+                type="password"
+                value={passwordFormData.confirmPassword}
+                onChange={(e) => setPasswordFormData({ ...passwordFormData, confirmPassword: e.target.value })}
+                required
+                minLength={6}
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setPasswordDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit">Change Password</Button>
             </DialogFooter>
           </form>
         </DialogContent>

@@ -43,7 +43,9 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
   const [assignedUserFilter, setAssignedUserFilter] = useState("");
   const [users, setUsers] = useState<Array<{ id: string; name: string; email: string }>>([]);
   const [page, setPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(25);
   const [totalPages, setTotalPages] = useState(1);
+  const [totalLeads, setTotalLeads] = useState(0);
   const [refreshCountdown, setRefreshCountdown] = useState(60);
   const [refreshInterval, setRefreshInterval] = useState(60); // Default 1 minute
   const [filters, setFilters] = useState<FilterState>({
@@ -69,7 +71,7 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
 
   useEffect(() => {
     fetchLeads();
-  }, [search, statusFilter, assignedUserFilter, page, filters]);
+  }, [search, statusFilter, assignedUserFilter, page, filters, itemsPerPage]);
 
   // Auto-refresh with countdown timer
   useEffect(() => {
@@ -104,7 +106,7 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
     setLoading(true);
     const params = new URLSearchParams({
       page: page.toString(),
-      limit: "10",
+      limit: itemsPerPage.toString(),
     });
 
     // Use advanced filters if any are set, otherwise use legacy filters
@@ -151,12 +153,18 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
     const data = await res.json();
     setLeads(data.leads || []);
     setTotalPages(data.pagination?.pages || 1);
+    setTotalLeads(data.pagination?.total || 0);
     setLoading(false);
   };
 
   const handleFiltersChange = (newFilters: FilterState) => {
     setFilters(newFilters);
     setPage(1); // Reset to first page when filters change
+  };
+
+  const handleItemsPerPageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setItemsPerPage(parseInt(e.target.value));
+    setPage(1);
   };
 
   const handleResetFilters = () => {
@@ -255,21 +263,41 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
         </CardContent>
       </Card>
 
-      {/* Auto-refresh controls */}
-      <div className="flex items-center justify-end gap-4">
-        <span className="text-sm text-gray-500 dark:text-gray-400">
-          Refreshing in <span className="font-semibold text-blue-600 dark:text-blue-400">{refreshCountdown}s</span>
-        </span>
-        <select
-          value={refreshInterval}
-          onChange={(e) => setRefreshInterval(parseInt(e.target.value))}
-          className="text-sm border border-gray-300 dark:border-gray-700 rounded-md px-2 py-1 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300"
-        >
-          <option value={60}>1 min</option>
-          <option value={120}>2 min</option>
-          <option value={300}>5 min</option>
-          <option value={600}>10 min</option>
-        </select>
+      {/* Auto-refresh controls and pagination size selector */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-500 dark:text-gray-400">Show:</span>
+          <select
+            value={itemsPerPage}
+            onChange={handleItemsPerPageChange}
+            className="text-sm border border-gray-300 dark:border-gray-700 rounded-md px-2 py-1 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300"
+          >
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+            <option value={25}>25</option>
+            <option value={30}>30</option>
+            <option value={50}>50</option>
+          </select>
+          <span className="text-sm text-gray-500 dark:text-gray-400">per page</span>
+          {totalLeads > 0 && (
+            <span className="text-sm text-gray-500 dark:text-gray-400 ml-4">Total: {totalLeads} leads</span>
+          )}
+        </div>
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-gray-500 dark:text-gray-400">
+            Refreshing in <span className="font-semibold text-blue-600 dark:text-blue-400">{refreshCountdown}s</span>
+          </span>
+          <select
+            value={refreshInterval}
+            onChange={(e) => setRefreshInterval(parseInt(e.target.value))}
+            className="text-sm border border-gray-300 dark:border-gray-700 rounded-md px-2 py-1 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300"
+          >
+            <option value={60}>1 min</option>
+            <option value={120}>2 min</option>
+            <option value={300}>5 min</option>
+            <option value={600}>10 min</option>
+          </select>
+        </div>
       </div>
 
       {/* Advanced Filters */}
@@ -343,7 +371,7 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                     className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
                   >
                     <td className="px-3 sm:px-4 py-3">
-                      {index + 1}
+                      {(page - 1) * itemsPerPage + index + 1}
                     </td>
                     <td className="px-3 sm:px-4 py-3">
                       <Link
