@@ -1,9 +1,41 @@
 import { z } from "zod";
 import { UserRole, LeadStatus, LeadSource, BusinessType } from "@/lib/constants";
+import { VOUCHER_STATUSES } from "@/models/Voucher";
 
 export const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+const voucherAddonSchema = z.object({
+  name: z.string().min(1),
+  price: z.string().optional(),
+  note: z.string().optional(),
+});
+
+export const voucherSchema = z.object({
+  guestName: z.string().min(1, "Guest name is required"),
+  propertyName: z.string().min(1, "Property name is required"),
+  contactNumber: z.string().optional(),
+  invoiceNo: z.string().optional(),
+  bookingDate: z.string().optional(),
+  totalPrice: z.string().optional(),
+  maxPeople: z.string().optional(),
+  checkIn: z.string().optional(),
+  checkOut: z.string().optional(),
+  advance: z.string().optional(),
+  remaining: z.string().optional(),
+  security: z.string().optional(),
+  addons: z.array(voucherAddonSchema).default([]),
+  extraGuestCharge: z.string().optional(),
+  mattressCharge: z.string().optional(),
+  lateCheckoutCharge: z.string().optional(),
+  cleaningCharge: z.string().optional(),
+  poolTime: z.string().optional(),
+  managerName: z.string().optional(),
+  managerContact: z.string().optional(),
+  staffName: z.string().optional(),
+  status: z.enum(VOUCHER_STATUSES).optional(),
 });
 
 export const createUserSchema = z.object({
