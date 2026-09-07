@@ -15,6 +15,7 @@ import {
   Calendar,
   History,
   Link2,
+  Ticket,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UserRole } from "@/lib/constants";
@@ -64,6 +65,12 @@ export function Sidebar({ userRole, userName }: SidebarProps) {
       title: "Activity History",
       href: "/activity",
       icon: History,
+      roles: [UserRole.ADMIN, UserRole.EMPLOYEE],
+    },
+    {
+      title: "Vouchers",
+      href: "/vouchers",
+      icon: Ticket,
       roles: [UserRole.ADMIN, UserRole.EMPLOYEE],
     },
     ...([UserRole.ADMIN].includes(userRole as UserRole)

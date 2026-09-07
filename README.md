@@ -41,6 +41,11 @@ A comprehensive CRM system built with Next.js, MongoDB, and TypeScript. Features
   - User dashboard with personal metrics
   - Recent activity timeline
 
+- **Booking Vouchers**
+  - Authenticated voucher generator at `/vouchers`
+  - Per-user voucher history with `draft`, `generated`, and `cancelled` statuses
+  - Downloadable PDF output from the live voucher preview
+
 ## Tech Stack
 
 - **Frontend:** Next.js 16 (App Router), TypeScript, TailwindCSS
@@ -165,6 +170,12 @@ practice/
 
 ### Dashboard
 - `GET /api/dashboard` - Get dashboard data (role-based)
+
+### Vouchers
+- `GET /api/vouchers` - List vouchers for the current user (admins can see all)
+- `POST /api/vouchers` - Save a voucher draft or generated voucher
+- `GET /api/vouchers/:id` - Get an owned voucher (admins can access all)
+- `PATCH /api/vouchers/:id` - Update voucher details or status
 
 ## User Roles
 
