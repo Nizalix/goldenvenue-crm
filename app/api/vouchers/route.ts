@@ -5,6 +5,8 @@ import { UserRole } from "@/lib/constants";
 import Voucher from "@/models/Voucher";
 import { voucherSchema } from "@/lib/validations";
 
+import { nextVoucherInvoice } from "@/lib/voucher-invoice";
+
 export const GET = requireAuth(async (_req: NextRequest, user) => {
   await connectDB();
   const query = user.role === UserRole.ADMIN ? {} : { createdBy: user._id };
@@ -21,6 +23,7 @@ export const POST = requireAuth(async (req: NextRequest, user) => {
     await connectDB();
     const voucher = await Voucher.create({
       ...data,
+      invoiceNo: await nextVoucherInvoice(),
       bookingDate: data.bookingDate ? new Date(data.bookingDate) : undefined,
       checkIn: data.checkIn ? new Date(data.checkIn) : undefined,
       checkOut: data.checkOut ? new Date(data.checkOut) : undefined,

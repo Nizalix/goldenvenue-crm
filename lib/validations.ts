@@ -17,7 +17,9 @@ export const voucherSchema = z.object({
   guestName: z.string().min(1, "Guest name is required"),
   propertyName: z.string().min(1, "Property name is required"),
   contactNumber: z.string().optional(),
-  invoiceNo: z.string().optional(),
+  // Invoice numbers are allocated by the server, never accepted from clients.
+  note: z.string().max(5000).optional(),
+  customTerms: z.string().max(10000).optional(),
   bookingDate: z.string().optional(),
   totalPrice: z.string().optional(),
   maxPeople: z.string().optional(),
