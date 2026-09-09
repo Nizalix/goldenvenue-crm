@@ -13,6 +13,8 @@ export interface IVoucher extends Document {
   guestName: string;
   contactNumber?: string;
   invoiceNo?: string;
+  note?: string;
+  customTerms?: string;
   bookingDate?: Date;
   propertyName: string;
   totalPrice?: string;
@@ -51,6 +53,8 @@ const VoucherSchema = new Schema<IVoucher>(
     guestName: { type: String, required: true, trim: true },
     contactNumber: { type: String, trim: true },
     invoiceNo: { type: String, trim: true },
+    note: { type: String, trim: true },
+    customTerms: { type: String, trim: true },
     bookingDate: Date,
     propertyName: { type: String, required: true, trim: true },
     totalPrice: { type: String, trim: true },

@@ -6,6 +6,8 @@ import { UserRole } from "@/lib/constants";
 import Voucher from "@/models/Voucher";
 import { voucherSchema } from "@/lib/validations";
 
+import { nextVoucherInvoice } from "@/lib/voucher-invoice";
+
 function getVoucherId(req: NextRequest) {
   return new URL(req.url).pathname.split("/").filter(Boolean).pop() || "";
 }
@@ -27,6 +29,13 @@ export const PATCH = requireAuth(async (req: NextRequest, user) => {
     const data = voucherSchema.partial().parse(await req.json());
     await connectDB();
     const query = user.role === UserRole.ADMIN ? { _id: id } : { _id: id, createdBy: user._id };
+    const existing = await Voucher.findOne(query).select("invoiceNo").lean();
+    if (!existing) return Response.json({ error: "Voucher not found" }, { status: 404 });
+    if (!existing.invoiceNo) {
+      const invoiceNo = await nextVoucherInvoice();
+      // Preserve the first allocation if two edits of a legacy voucher race.
+      await Voucher.updateOne({ ...query, invoiceNo: { $in: [null, ""] } }, { $set: { invoiceNo } });
+    }
     const voucher = await Voucher.findOneAndUpdate(query, {
       ...data,
       ...(data.bookingDate !== undefined && { bookingDate: data.bookingDate ? new Date(data.bookingDate) : null }),

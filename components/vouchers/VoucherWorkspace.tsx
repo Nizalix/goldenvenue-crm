@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { Download, FilePlus2, Loader2, Save, Search, History, Eye } from "lucide-react";
 
 import * as Tabs from "@radix-ui/react-tabs";
@@ -13,7 +14,7 @@ export type VoucherForm = {
   propertyName: string; totalPrice: string; maxPeople: string; checkIn: string; checkOut: string;
   advance: string; remaining: string; security: string; extraGuestCharge: string;
   mattressCharge: string; lateCheckoutCharge: string; cleaningCharge: string; poolTime: string;
-  managerName: string; managerContact: string; staffName: string;
+  managerName: string; managerContact: string; staffName: string; note: string; customTerms: string;
 };
 
 type Voucher = VoucherForm & {
@@ -23,10 +24,11 @@ type Voucher = VoucherForm & {
 const emptyForm: VoucherForm = {
   guestName: "", contactNumber: "", invoiceNo: "", bookingDate: "", propertyName: "", totalPrice: "", maxPeople: "",
   checkIn: "", checkOut: "", advance: "", remaining: "", security: "", extraGuestCharge: "", mattressCharge: "",
-  lateCheckoutCharge: "", cleaningCharge: "", poolTime: "", managerName: "", managerContact: "", staffName: "",
+  lateCheckoutCharge: "", cleaningCharge: "", poolTime: "", managerName: "", managerContact: "", staffName: "", note: "", customTerms: "",
 };
 
 const labelMap: Record<keyof VoucherForm, string> = {
+  note: "Note", customTerms: "Additional terms and conditions",
   guestName: "Guest name", contactNumber: "Contact number", invoiceNo: "Invoice no.", bookingDate: "Booking date",
   propertyName: "Property / farmhouse", totalPrice: "Total price", maxPeople: "Max people", checkIn: "Check-in",
   checkOut: "Check-out", advance: "Advance collected", remaining: "Remaining amount", security: "Refundable security",
@@ -89,7 +91,11 @@ export function VoucherWorkspace() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to save voucher");
-      setActiveId(result.voucher._id);
+      // Commit the server-issued invoice before capturing the preview for PDF.
+      flushSync(() => {
+        setActiveId(result.voucher._id);
+        setForm(current => ({ ...current, invoiceNo: result.voucher.invoiceNo }));
+      });
       setVouchers(current => [result.voucher, ...current.filter(voucher => voucher._id !== result.voucher._id)]);
       setMessage("Draft saved");
       if (status === "generated") {
@@ -121,7 +127,7 @@ export function VoucherWorkspace() {
   }
 
   const inputClass = "min-w-0 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-100 dark:border-gray-700 dark:bg-gray-900 dark:focus:ring-amber-900";
-  const section = (title: string, keys: (keyof VoucherForm)[]) => <section className="space-y-3"><h3 className="border-b border-gray-100 pb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-700 dark:border-gray-800 dark:text-amber-400">{title}</h3><div className="grid gap-3 min-[420px]:grid-cols-2">{keys.map((key) => <label key={key} className="space-y-1 text-xs font-semibold text-gray-500 dark:text-gray-400"><span>{labelMap[key]}</span><input className={inputClass} type={key === "bookingDate" ? "date" : key === "checkIn" || key === "checkOut" ? "datetime-local" : "text"} value={form[key]} onChange={(e) => update(key, e.target.value)} /></label>)}</div></section>;
+  const section = (title: string, keys: (keyof VoucherForm)[]) => <section className="space-y-3"><h3 className="border-b border-gray-100 pb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-700 dark:border-gray-800 dark:text-amber-400">{title}</h3><div className="grid gap-3 min-[420px]:grid-cols-2">{keys.map((key) => <label key={key} className="space-y-1 text-xs font-semibold text-gray-500 dark:text-gray-400"><span>{labelMap[key]}</span><input readOnly={key === "invoiceNo"} placeholder={key === "invoiceNo" ? "Assigned automatically on save" : undefined} className={inputClass} type={key === "bookingDate" ? "date" : key === "checkIn" || key === "checkOut" ? "datetime-local" : "text"} value={form[key]} onChange={(e) => update(key, e.target.value)} /></label>)}</div></section>;
 
   const filteredVouchers = vouchers.filter(voucher => `${voucher.guestName} ${voucher.propertyName} ${voucher.invoiceNo}`.toLowerCase().includes(search.toLowerCase()));
   const buttonClass = "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
@@ -150,6 +156,12 @@ export function VoucherWorkspace() {
               {"Food & Catering" in selectedServices && <textarea aria-label="Catering menu items" className={inputClass} rows={3} placeholder="Menu items or catering notes" value={foodItems} onChange={event => setFoodItems(event.target.value)} />}
             </section>
             {section("Terms & team", ["extraGuestCharge", "mattressCharge", "lateCheckoutCharge", "cleaningCharge", "poolTime", "managerName", "managerContact", "staffName"])}
+            <section className="space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-400">Notes & additional terms</h3>
+              <p className="text-xs text-gray-500">The standard terms and house rules are included automatically. Add any booking-specific instructions below.</p>
+              <label className="block space-y-1 text-xs font-semibold text-gray-500"><span>Note</span><textarea className={inputClass} rows={3} maxLength={5000} value={form.note} onChange={event => update("note", event.target.value)} placeholder="Special instructions for this booking" /></label>
+              <label className="block space-y-1 text-xs font-semibold text-gray-500"><span>Additional terms and conditions</span><textarea className={inputClass} rows={4} maxLength={10000} value={form.customTerms} onChange={event => update("customTerms", event.target.value)} placeholder="Enter each additional term on a new line" /></label>
+            </section>
           </fieldset>
           <div className="flex flex-wrap gap-2 border-t border-gray-100 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-950/50">
             <button type="submit" disabled={saving} className={`${buttonClass} flex-1 border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200`}><Save className="h-4 w-4" />Save draft</button>
