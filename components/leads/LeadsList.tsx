@@ -449,19 +449,25 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                           onClick={() => handleConvertToCustomer(lead._id)}
                           variant="default"
                           size="sm"
-                          className="text-xs h-8 px-2 py-1 bg-green-600 hover:bg-green-700"
+                          className="text-xs h-9 px-3 py-1 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-medium shadow-sm hover:shadow transition-all duration-200 rounded-lg"
                         >
-                          Convert to Customer
+                          <svg className="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          Convert
                         </Button>
                       )}
                     </td>
-                    <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
+                    <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell whitespace-nowrap">
                       {lead.followUps && lead.followUps.length > 0 ? (
-                        <span>
-                          {dayjs(lead.followUps[0].date).format("MMM D, YYYY")} at {lead.followUps[0].time}
+                        <span className="inline-flex items-center gap-1">
+                          <svg className="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                          {dayjs(lead.followUps[0].date).format("MMM D")} {lead.followUps[0].time}
                         </span>
                       ) : (
-                        <span>---</span>
+                        <span className="text-gray-400">---</span>
                       )}
                     </td>
                     <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
