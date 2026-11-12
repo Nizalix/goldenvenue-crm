@@ -6,11 +6,21 @@ import { Search, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Tooltip } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LeadStatus, UserRole } from "@/lib/constants";
 import { Card, CardContent } from "@/components/ui/card";
 import { AdvancedFilters, FilterState } from "./AdvancedFilters";
 import dayjs from "dayjs";
+
+interface FollowUp {
+  _id: string;
+  date: string;
+  time: string;
+  comment: string;
+  createdBy: { name: string; email: string };
+  createdAt: string;
+}
 
 interface Lead {
   _id: string;
@@ -28,6 +38,7 @@ interface Lead {
   budget?: number;
   createdAt: string;
   updatedAt: string;
+  followUps?: FollowUp[];
 }
 
 interface LeadsListProps {
@@ -47,7 +58,7 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
   const [totalPages, setTotalPages] = useState(1);
   const [totalLeads, setTotalLeads] = useState(0);
   const [refreshCountdown, setRefreshCountdown] = useState(60);
-  const [refreshInterval, setRefreshInterval] = useState(60); // Default 1 minute
+  const [refreshInterval, setRefreshInterval] = useState(60);
   const [filters, setFilters] = useState<FilterState>({
     search: "",
     name: "",
@@ -73,7 +84,6 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
     fetchLeads();
   }, [search, statusFilter, assignedUserFilter, page, filters, itemsPerPage]);
 
-  // Auto-refresh with countdown timer
   useEffect(() => {
     const interval = setInterval(() => {
       setRefreshCountdown((prev) => {
@@ -88,13 +98,11 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
     return () => clearInterval(interval);
   }, [refreshInterval]);
 
-  // Reset countdown when refresh interval changes
   useEffect(() => {
     setRefreshCountdown(refreshInterval);
   }, [refreshInterval]);
 
   const fetchUsers = async () => {
-    // All roles that can assign leads should fetch their assignable users
     if ([UserRole.ADMIN].includes(userRole as UserRole)) {
       const res = await fetch("/api/users");
       const data = await res.json();
@@ -109,7 +117,6 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
       limit: itemsPerPage.toString(),
     });
 
-    // Use advanced filters if any are set, otherwise use legacy filters
     const hasAdvancedFilters =
       filters.name ||
       filters.email ||
@@ -126,7 +133,6 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
       filters.sortOrder !== "desc";
 
     if (hasAdvancedFilters) {
-      // Use advanced filters
       if (filters.name) params.append("name", filters.name);
       if (filters.email) params.append("email", filters.email);
       if (filters.phone) params.append("phone", filters.phone);
@@ -141,7 +147,6 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
       params.append("sortBy", filters.sortBy);
       params.append("sortOrder", filters.sortOrder);
     } else {
-      // Use legacy filters for backward compatibility
       if (search) params.append("search", search);
       if (statusFilter) params.append("status", statusFilter);
       if (assignedUserFilter) {
@@ -159,7 +164,7 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
 
   const handleFiltersChange = (newFilters: FilterState) => {
     setFilters(newFilters);
-    setPage(1); // Reset to first page when filters change
+    setPage(1);
   };
 
   const handleItemsPerPageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -201,9 +206,9 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
       });
       
       if (res.ok) {
-        // Update the lead in the local state
+        const data = await res.json();
         setLeads(leads.map(lead => 
-          lead._id === leadId ? { ...lead, status: newStatus } : lead
+          lead._id === leadId ? { ...lead, status: newStatus, followUps: data.lead?.followUps || [] } : lead
         ));
       }
     } catch (error) {
@@ -211,9 +216,25 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
     }
   };
 
+  const handleConvertToCustomer = async (leadId: string) => {
+    try {
+      const res = await fetch(`/api/leads/${leadId}/convert-to-customer`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      
+      if (res.ok) {
+        fetchLeads();
+      }
+    } catch (error) {
+      console.error("Failed to convert lead to customer:", error);
+    }
+  };
+
   return (
     <div className="space-y-4">
-      {/* Quick Search Bar */}
       <Card>
         <CardContent className="p-4">
           <div className="flex flex-col gap-4 md:flex-row">
@@ -263,7 +284,6 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
         </CardContent>
       </Card>
 
-      {/* Auto-refresh controls and pagination size selector */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <span className="text-sm text-gray-500 dark:text-gray-400">Show:</span>
@@ -300,7 +320,6 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
         </div>
       </div>
 
-      {/* Advanced Filters */}
       <AdvancedFilters
         userRole={userRole}
         users={users}
@@ -329,7 +348,7 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                   <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
                     Name
                   </th>
-                   <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden md:table-cell">
+                  <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden md:table-cell">
                     Phone
                   </th>
                   <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden sm:table-cell">
@@ -350,6 +369,12 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                   <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
                     Status
                   </th>
+                  <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
+                    Actions
+                  </th>
+                  <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden sm:table-cell">
+                    Follow-up
+                  </th>
                   <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden sm:table-cell">
                     Source
                   </th>
@@ -358,7 +383,6 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                       Assigned To
                     </th>
                   )}
-                  
                   <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hidden md:table-cell">
                     Updated
                   </th>
@@ -384,7 +408,7 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                         {lead.email}
                       </div>
                     </td>
-                     <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden md:table-cell">
+                    <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden md:table-cell">
                       {lead?.phone || "N/A"}
                     </td>
                     <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
@@ -418,6 +442,27 @@ export function LeadsList({ userRole, userId }: LeadsListProps) {
                           </option>
                         ))}
                       </Select>
+                    </td>
+                    <td className="px-3 sm:px-4 py-3">
+                      {lead.status !== LeadStatus.CONVERTED && (
+                        <Button
+                          onClick={() => handleConvertToCustomer(lead._id)}
+                          variant="default"
+                          size="sm"
+                          className="text-xs h-8 px-2 py-1 bg-green-600 hover:bg-green-700"
+                        >
+                          Convert to Customer
+                        </Button>
+                      )}
+                    </td>
+                    <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
+                      {lead.followUps && lead.followUps.length > 0 ? (
+                        <span>
+                          {dayjs(lead.followUps[0].date).format("MMM D, YYYY")} at {lead.followUps[0].time}
+                        </span>
+                      ) : (
+                        <span>---</span>
+                      )}
                     </td>
                     <td className="px-3 sm:px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hidden sm:table-cell">
                       {lead?.source?.toUpperCase() || "N/A"}

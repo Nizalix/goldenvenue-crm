@@ -4,7 +4,7 @@ import connectDB from "@/lib/db";
 import Lead from "@/models/Lead";
 import { updateLeadSchema } from "@/lib/validations";
 import { requireAuth } from "@/lib/auth";
-import { UserRole } from "@/lib/constants";
+import { UserRole, LeadStatus } from "@/lib/constants";
 import { getAssignableUserIds } from "@/lib/hierarchy";
 
 async function handleGet(
@@ -101,6 +101,30 @@ async function handlePatch(
         newValue: validatedData.status,
       },
     });
+
+    // Auto-create follow-up when status changes to INTERESTED
+    if (validatedData.status === LeadStatus.INTERESTED) {
+      const nextDay = new Date();
+      nextDay.setDate(nextDay.getDate() + 1);
+      
+      lead.followUps.push({
+        date: nextDay,
+        time: "10:00",
+        comment: "Follow-up scheduled automatically when lead marked as interested",
+        createdBy: user._id,
+        createdAt: new Date(),
+        isRecurring: false,
+        reminderSent: false,
+      });
+
+      lead.activityLogs.push({
+        action: "followup_added",
+        description: `Auto follow-up scheduled by system for next day by ${user.name}`,
+        performedBy: user._id,
+        performedByName: user.name,
+        createdAt: new Date(),
+      });
+    }
   }
 
   if (
